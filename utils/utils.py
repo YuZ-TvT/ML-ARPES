@@ -34,16 +34,17 @@ def setup_logger(log_file):
     return logger
 
 
-def Plot_FS(kx,ky,M,save_path):
+def Plot_FS(kx,ky,M,title,save_path,colorbar):
     '''
     plot fermi surface
     '''
     kx,ky=np.meshgrid(kx,ky)
     M_T=M.T
-    fig = plt.figure()
+    fig = plt.figure(figsize=(6,4))
     ax = fig.add_subplot(111, projection='3d')
     surf=ax.plot_surface(kx, ky, M_T, cmap='Blues',vmin=np.min(M_T),vmax=np.max(M_T))
-    fig.colorbar(surf,shrink=0.5,aspect=5)
+    if colorbar:
+        fig.colorbar(surf,shrink=0.5,aspect=5)
     ax.view_init(elev=90, azim=-90)
     ax.set_xlabel(r"${k_x}$")
     ax.set_ylabel(r'${k_y}$')
@@ -52,8 +53,9 @@ def Plot_FS(kx,ky,M,save_path):
     ax.zaxis.pane.fill = False
     ax.zaxis.line.set_color((1.0, 1.0, 1.0, 0.0)) 
     ax.grid(False)
-    #plt.show()
-    plt.savefig(save_path)
+    ax.text2D(0.5, -0.01,title, transform=ax.transAxes,
+          ha='center', va='center', fontsize=14)
+    plt.savefig(save_path,bbox_inches='tight',pad_inches=0.02)
 
 
 def FS_simulation(kx,ky,E,t1,t2_r,u_r):
@@ -93,10 +95,11 @@ def FS_simulation(kx,ky,E,t1,t2_r,u_r):
                 M1 += S1 / ((zk - z0)**2 + 0.1**2)
                 M2 += S2 / ((zk - z0)**2 + 0.1**2)
                 M[i,j]=M1+M2
+    #M=(M-np.min(M))/(np.max(M)-np.min(M))
     return M
 
 
-def Load_ExpData(E,dir,Norm,Plot):
+def Load_ExpData(E,dir,Norm,Plot,save_path):
     '''
     load experimental data
     E: photon energy
@@ -124,15 +127,15 @@ def Load_ExpData(E,dir,Norm,Plot):
     n = n / (np.pi / 3.86) # renormalize kx
     max_M= np.max(M)
     if Norm:
-        M = M / max_M
+        M = (M-np.min(M)) /( max_M-np.min(M))
 
     if Plot:
         kx,ky=np.meshgrid(n,m)
         M_T=M.T
-        fig = plt.figure()
+        fig = plt.figure(figsize=(6,4))
         ax = fig.add_subplot(111, projection='3d')
         surf=ax.plot_surface(kx, ky, M_T, cmap='Blues',vmin=np.min(M_T),vmax=np.max(M_T))
-        fig.colorbar(surf,shrink=0.5,aspect=5)
+        #fig.colorbar(surf,shrink=0.5,aspect=5)
         ax.view_init(elev=90, azim=-90)
         ax.set_xlabel(r"${k_x}$")
         ax.set_ylabel(r'${k_y}$')
@@ -141,8 +144,12 @@ def Load_ExpData(E,dir,Norm,Plot):
         ax.zaxis.pane.fill = False
         ax.zaxis.line.set_color((1.0, 1.0, 1.0, 0.0)) 
         ax.grid(False)
-        #plt.show()
-        plt.savefig(dir+'/'+'FS.jpg')
+        #fig.subplots_adjust(bottom=0.02) 
+
+        ax.text2D(0.5, -0.01, f'ARPES_{E}eV', transform=ax.transAxes,
+          ha='center', va='center', fontsize=14)
+
+        plt.savefig(save_path,bbox_inches='tight',pad_inches=0.02)
 
     for i in range (n.shape[0]):
         for j in range (m.shape[0]):
@@ -155,23 +162,25 @@ def Load_ExpData(E,dir,Norm,Plot):
     return n,m,np.array(test_x), np.array(test_y)
 
 
+
 def Concat_Data(kx,ky,E,t1,t2,u):
     x=[]
     for i in range(kx.shape[0]):
         for j in range(ky.shape[0]):
             V = 12
-            Kx = kx[i]
-            Ky = ky[j]
-            kz = np.sqrt(0.4 * (E - 4.4 + V) - Kx**2 - Ky**2)
-            x.append([Kx,Ky,kz,t1,t2,u])
+            kxi = kx[i]
+            kyj = ky[j]
+            kz = np.sqrt(0.4 * (E - 4.4 + V) - kxi**2 - kyj**2)
+            x.append([kxi,kyj,kz,t1,t2,u])
     return np.array(x)
 
 def Reshape_M(kx,ky,y):
     lenx=kx.shape[0]
-    M=np.zeros((lenx,ky.shape[0]))
+    leny=ky.shape[0]
+    M=np.zeros((lenx,leny))
     for i in range(lenx):
-        for j in range(ky.shape[0]):
-            M[i,j]=y[(lenx*i+j)]
+        for j in range(leny):
+            M[i,j]=y[(leny*i+j)]
     return M
 
 

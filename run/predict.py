@@ -1,7 +1,7 @@
-#export PYTHONPATH=/blue/cjia1/yuzhang1/Tensorflow
+import sys
+sys.path.append('/blue/cjia1/yuzhang1/Tensorflow')
 import argparse
 import tensorflow as tf
-#from model import siren_model
 from config import ARPES
 import numpy as np
 import matplotlib.pyplot as plt
@@ -10,7 +10,8 @@ from matplotlib import pyplot as plt
 from utils import Load_ExpData
 from utils import Plot_FS
 from utils import Concat_Data
-from utils import Reshape_M
+from utils import Reshape_M,FS_simulation
+
 
 def Test_ARPES_model():
     '''
@@ -60,24 +61,61 @@ def Test_ARPES_model():
     cbar.set_label('Intensity')
     plt.savefig("/blue/cjia1/yuzhang1/Tensorflow/work_data/data/ARPES/Test/Prediction_80eV.jpg")
 
-def Predict():
-    E=80
-    t1=0.18
-    t2=0.1
-    u=3.7
-    dir=f'/blue/cjia1/yuzhang1/Tensorflow/work_data/data/ARPES/Experiment/raw/{E}ev_1st'
-    kx,ky,test_x,test_y=Load_ExpData(E,dir,True,True)
 
+def Plot_TB(E,t1,t2,u):
     graph_dir='/blue/cjia1/yuzhang1/Tensorflow/work_data/graph/FS'
-    # #print(kx.shape)
-    # M_TB=FS_simulation(kx,ky,E,t1,t2,u)
-    # Plot_FS(kx,ky,M_TB,graph_dir+'/'+f'TB_{t1}_{t2}_{u}.jpg')
+    dir=f'/blue/cjia1/yuzhang1/Tensorflow/work_data/data/ARPES/Experiment/raw/{E}ev_2nd'
+    save_path=graph_dir+'/'+f'EXP_{E}_{t1}_{t2}_{u}.jpg'
+    kx,ky,test_x,test_y=Load_ExpData(E,dir,True,False,save_path)
+    
+    print(kx.shape)
+    print(ky.shape)
+    M_TB=FS_simulation(kx,ky,E,t1,t2,u)
+    M_TB=(M_TB-np.min(M_TB))/(np.max(M_TB)-np.min(M_TB))
+    Plot_FS(kx,ky,M_TB,f'TB_{E}eV_t1={t1}_t2={t2}_u={u}',graph_dir+'/'+f'TB_{E}_{t1}_{t2}_{u}_2nd.jpg',False)
+
+
+def Predict(E,t1,t2,u):
+    graph_dir='/blue/cjia1/yuzhang1/Tensorflow/work_data/graph/FS'
+    dir=f'/blue/cjia1/yuzhang1/Tensorflow/work_data/data/ARPES/Experiment/raw/{E}ev_2nd'
+    save_path=graph_dir+'/'+f'ARPES_{E}_2nd.jpg'
+    kx,ky,test_x,test_y=Load_ExpData(E,dir,True,True,save_path)
+    # print(kx.shape)
+    # print(ky.shape)
+    M_TB=FS_simulation(kx,ky,E,t1,t2,u)
+    M_TB=(M_TB-np.min(M_TB))/(np.max(M_TB)-np.min(M_TB))
+    Plot_FS(kx,ky,M_TB,f'TB_{E}eV_t1={t1}_t2={t2}_u={u}',graph_dir+'/'+f'TB_{E}_{t1}_{t2}_{u}_2nd.jpg',False)
 
     model=keras.models.load_model('/blue/cjia1/yuzhang1/Tensorflow/work_data/model/ARPES/model.h5',custom_objects={'sin': tf.math.sin})
     train_x=Concat_Data(kx,ky,E,t1,t2,u)
-    train_y=model.predict(train_x)
-    M_ML=Reshape_M(kx,ky,train_y)
-    Plot_FS(kx,ky,M_ML,graph_dir+'/'+f'ML_{t1}_{t2}_{u}.jpg')
+    train_y=model.predict(train_x) ## 1 dim 
+    M_ML_log=Reshape_M(kx,ky,train_y)
+    M_ML=np.exp(M_ML_log)-1
+    Plot_FS(kx,ky,M_ML,f'ML_{E}eV_t1={t1}_t2={t2}_u={u}',graph_dir+'/'+f'ML_{E}_{t1}_{t2}_{u}_2nd.jpg',True)
+    
+    # #M_ML=M_ML_log
+    # M_ML = np.zeros((200, 200))
+    # for i in range(200):
+    #     for j in range(200):
+    #         M_ML[i,j]=np.exp(train_y[(200*i+j)])-1
+    # #M_ML=np.exp(M_ML_log)-1
+    # Plot_FS(kx,ky,M_ML,graph_dir+'/'+f'ML3_{E}_{t1}_{t2}_{u}.jpg')
+    # fig=plt.figure()
+    # ax2=fig.add_subplot(111)
+    # M_ML=M_ML.T
+    # surf2 = ax2.imshow(M_ML, extent=[-3, 1, -1, 3], origin='lower', cmap='Blues',vmin=np.min(M_ML),vmax=np.max(M_ML), interpolation='bilinear')
+    # cbar = plt.colorbar(surf2, ax=ax2)
+    # cbar.set_label('Intensity')
+    # plt.savefig(graph_dir+'/'+f'ML2_{E}_{t1}_{t2}_{u}.jpg')
+    
+    
 
 if __name__ == "__main__":
-    Test_ARPES_model()
+    
+    E=[70,75,80,90,150,155]
+    E=[80,155]
+    for i in range(len(E)):
+        # Predict(E[i],t1=0.18,t2=0.1,u=3.7)
+        Plot_TB(E[i],t1=0.18,t2=0.1,u=3.7)
+        Plot_TB(E[i],t1=0.10,t2=0.14,u=3.82)
+        Plot_TB(E[i],t1=0.10,t2=0.20,u=3.28)
