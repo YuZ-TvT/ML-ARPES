@@ -50,8 +50,9 @@ def FS_simulation(kx,ky,E,t1,t2_r,u_r,grid):
 @jit
 def Normalization(data):
     #data=np.array(data)
-    M_max=np.max(data)
-    data[:,-1]=data[:,-1]/M_max
+    M_max=np.max(data[:,-1])
+    M_min=np.min(data[:,-1])
+    data[:,-1]=(data[:,-1]-M_min)/(M_max-M_min)
     return data
 
 def Run_all_config(kx,ky,E,t1,t2,u,grid,file):

@@ -46,16 +46,16 @@ def Plot_FS(kx,ky,M,title,save_path,colorbar):
     if colorbar:
         fig.colorbar(surf,shrink=0.5,aspect=5)
     ax.view_init(elev=90, azim=-90)
-    ax.set_xlabel(r"${k_x}$")
-    ax.set_ylabel(r'${k_y}$')
+    ax.set_xlabel(r"${k_x}(\pi/a)$")
+    ax.set_ylabel(r'${k_y}(\pi/a)$')
     ax.set_zticks([])
     ax.set_zlabel('')
     ax.zaxis.pane.fill = False
     ax.zaxis.line.set_color((1.0, 1.0, 1.0, 0.0)) 
     ax.grid(False)
     ax.text2D(0.5, -0.01,title, transform=ax.transAxes,
-          ha='center', va='center', fontsize=14)
-    plt.savefig(save_path,bbox_inches='tight',pad_inches=0.02)
+          ha='center', va='center', fontsize=10)
+    plt.savefig(save_path,bbox_inches='tight',pad_inches=0)
 
 
 def FS_simulation(kx,ky,E,t1,t2_r,u_r):
@@ -99,7 +99,7 @@ def FS_simulation(kx,ky,E,t1,t2_r,u_r):
     return M
 
 
-def Load_ExpData(E,dir,Norm,Plot,save_path):
+def Load_ExpData(E,dir,Norm):
     '''
     load experimental data
     E: photon energy
@@ -129,28 +129,6 @@ def Load_ExpData(E,dir,Norm,Plot,save_path):
     if Norm:
         M = (M-np.min(M)) /( max_M-np.min(M))
 
-    if Plot:
-        kx,ky=np.meshgrid(n,m)
-        M_T=M.T
-        fig = plt.figure(figsize=(6,4))
-        ax = fig.add_subplot(111, projection='3d')
-        surf=ax.plot_surface(kx, ky, M_T, cmap='Blues',vmin=np.min(M_T),vmax=np.max(M_T))
-        #fig.colorbar(surf,shrink=0.5,aspect=5)
-        ax.view_init(elev=90, azim=-90)
-        ax.set_xlabel(r"${k_x}$")
-        ax.set_ylabel(r'${k_y}$')
-        ax.set_zticks([])
-        ax.set_zlabel('')
-        ax.zaxis.pane.fill = False
-        ax.zaxis.line.set_color((1.0, 1.0, 1.0, 0.0)) 
-        ax.grid(False)
-        #fig.subplots_adjust(bottom=0.02) 
-
-        ax.text2D(0.5, -0.01, f'ARPES_{E}eV', transform=ax.transAxes,
-          ha='center', va='center', fontsize=14)
-
-        plt.savefig(save_path,bbox_inches='tight',pad_inches=0.02)
-
     for i in range (n.shape[0]):
         for j in range (m.shape[0]):
             V = 12
@@ -159,7 +137,7 @@ def Load_ExpData(E,dir,Norm,Plot,save_path):
             kz = np.sqrt(0.4 * (E - 4.4 + V) - kx**2 - ky**2)
             test_x.append([kx,ky,kz])
             test_y.append(M[i,j])
-    return n,m,np.array(test_x), np.array(test_y)
+    return n,m,M,np.array(test_x), np.array(test_y)
 
 
 
