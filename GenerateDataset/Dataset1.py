@@ -73,16 +73,15 @@ def Run_all_config(kx,ky,E,t1,t2,u,grid,file):
 
 @jit
 def TB_Para(n_E,n_t1,n_t2,n_u):
-    np.random.seed(1)
+    #np.random.seed(1)
     E=np.random.uniform(70,160,size=(n_E))
-    np.random.seed(2)
-    t1=np.random.uniform(0.1,0.3,size=(n_t1)) #0.18
-    np.random.seed(3)
-    t2=np.random.uniform(0,0.2,size=(n_t2)) #0.1
-    np.random.seed(4)
-    u=np.random.uniform(2,5,size=(n_u)) #3.7
+    #np.random.seed(2)
+    t1=np.random.uniform(0.05,0.2,size=(n_t1)) #0.18
+    #np.random.seed(3)
+    t2=np.random.uniform(0.05,0.2,size=(n_t2)) #0.1
+    #np.random.seed(4)
+    u=np.random.uniform(2.5,4.5,size=(n_u)) #3.7
     return E,t1,t2,u
-
 
 
 
@@ -149,38 +148,9 @@ def Generate_Dataset():
     print('Finished Generating Dataset')
 
 
-def Generate_Test_data():
-    E=np.array([80])
-    t1=np.array([0.18]) 
-    t2=np.array([0.1])
-    u=np.array([3.7])
-    grid=200
-    #kx = np.linspace(-3, 1, grid)
-    #ky = np.linspace(-1, 3, grid)
-    kx = np.linspace(-2.99, 0.99, grid)
-    ky = np.linspace(-0.99, 2.99, grid)
-    
-    para_size=len(E)*len(t1)*len(t2)*len(u)
-    total_size=para_size*grid*grid
-    
-    print('Total size for dataset:'+str(total_size))
-    file='/blue/cjia1/yuzhang1/Tensorflow/work_data/data/ARPES/Test/Shift_80eV.txt'
-    
-    Run_all_config(kx,ky,E,t1,t2,u,grid,file)
-
-    print('Saved successfully!')
-    dataset=np.loadtxt(file)
-    print('Loaded successfully!')
-    print('dataset_size:'+str(dataset.shape))
-    #print(dataset)
-    x=dataset[:,:-1]
-    y=dataset[:,-1]
-    np.savez('/blue/cjia1/yuzhang1/Tensorflow/work_data/data/ARPES/Test/Shift_80eV.npz',x=x,y=y)
-
 
 
 
 if __name__ == "__main__":
-    #Generate_Dataset()
-    Generate_Test_data()
+    Generate_Dataset()
 

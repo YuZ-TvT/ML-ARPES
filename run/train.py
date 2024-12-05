@@ -1,22 +1,15 @@
 import sys
-import os
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+sys.path.append('/blue/cjia1/yuzhang1/ARPES')
 import re
 import argparse
 import pandas as pd
 import tensorflow as tf
-from model import siren_model
-from config import ARPES
-from dataset import load_data_log
-from utils import setup_logger, ExpDecay
+import model
+import config
+from dataset import *
+from utils import *
 import numpy as np
 
-
-def get_config(config_name):
-    if config_name == 'ARPES':
-        return ARPES.config()
-    else:
-        raise ValueError(f"Unsupported config: {config_name}")
 
 def get_loss_fn(config):
     if config.loss_fn == "MSELoss":
@@ -46,24 +39,30 @@ def get_scheduler(config):
 def get_data(config):
     if config.dataloader == "load_data_log" :
         return load_data_log(config)
+    elif config.dataloader == "load_data" :
+        return load_data(config)
+    elif config.dataloader == "load_data_exp" :
+        return load_data_exp(config)
     else:
         raise ValueError(f"Unsupported dataloder type: {config.dataloader}")
 
 
-
+def get_model(config):
+    Model=getattr(model,config.model)
+    return Model(config)
 
 
 def train_model(config):
     logger = setup_logger(config.log_file)
 
-    model = siren_model(config)
+    model = get_model(config)
     lr_scheduler=get_scheduler(config)
     optimizer = get_optimizer(config)
     loss_function = get_loss_fn(config)
 
     model.compile(optimizer=optimizer,
                   loss=loss_function)
-    checkpoint_path = config.checkpoint_dir + '/ckpt-{epoch:02d}-{val_loss:.2f}'
+    checkpoint_path = config.checkpoint_dir + '/ckpt-{epoch:02d}-{val_loss:.5f}'
     
     train_data, val_data = get_data(config)
     
@@ -112,20 +111,22 @@ def train_model(config):
         )
     
     model.save(config.save_model_path)
-    np.save(config.save_loss_dir + "_training_loss", history.history["loss"])
-    np.save(config.save_loss_dir + "_validation_loss", history.history["val_loss"])
+    # np.save(config.save_loss_dir + "_training_loss", history.history["loss"])
+    # np.save(config.save_loss_dir + "_validation_loss", history.history["val_loss"])
     
     logger.info('Training completed.')
-    logger.info(f'Final Training Loss: {history.history["loss"][-1]:.4f}')
-    logger.info(f'Final Validation Loss: {history.history["val_loss"][-1]:.4f}')
+    logger.info(f'Final Training Loss: {history.history["loss"][-1]:.8f}')
+    logger.info(f'Final Validation Loss: {history.history["val_loss"][-1]:.8f}')
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description='Train a model with a specified configuration.')
-    parser.add_argument('--config',
+    parser.add_argument('--config_file',
                         type=str,
                         default='ARPES',
                         help='Configuration file name')
     args = parser.parse_args()
-
-    config = get_config(args.config)
-    train_model(config)
+    Config_File=getattr(config,args.config_file)
+    Config=Config_File.config()
+    #print(Config.save_model_path)
+    ## config = get_config(args.config)
+    train_model(Config)

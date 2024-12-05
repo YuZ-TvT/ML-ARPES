@@ -36,7 +36,7 @@ def Tensorboard_loss(directory):
                     tensor=tf.make_ndarray(value.tensor)
                     val_losses.append(tensor.item())
 
-    plt.ylim(0, 2e-4) 
+    plt.ylim(0, 5e-4) 
     plt.plot(steps, train_losses, label='Training Loss')
     plt.plot(steps, val_losses, label='Validation Loss')
     plt.title('Training and Validation Loss')
@@ -55,7 +55,7 @@ def Tensorboard_loss(directory):
     # plt.title('Training and Validation Loss')
     # plt.legend()
     # plt.grid(True)
-    plt.savefig("/blue/cjia1/yuzhang1/Tensorflow/work_data/log/ARPES/Loss.jpg")
+    plt.savefig("/blue/cjia1/yuzhang1/ARPES/work_data/log/ARPES/Loss6.jpg")
 
 
 
@@ -63,7 +63,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Plot Graphs')
     parser.add_argument('--TB_logs',
                         type=str,
-                        default='/blue/cjia1/yuzhang1/Tensorflow/work_data/log/ARPES/TB_logs',
+                        default='/blue/cjia1/yuzhang1/ARPES/work_data/log/ARPES/TB_logs6',
                         help='Directory for TensorBoard Logs')
     args = parser.parse_args()
     Tensorboard_loss(args.TB_logs)

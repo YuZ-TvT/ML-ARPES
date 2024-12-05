@@ -7,3 +7,4 @@ def siren_model(config):
         model.add(tf.keras.layers.Dense(config.n_neurons, activation=tf.math.sin))
     model.add(tf.keras.layers.Dense(1, activation="linear"))
     return model
+
