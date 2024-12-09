@@ -16,7 +16,7 @@ class config:
         self.n_neurons=64
 
         # training
-        self.epochs = 50
+        self.epochs = 20
         self.loss_fn='MSELoss'
         self.lr=1e-3
         self.optimizer = {
@@ -28,8 +28,8 @@ class config:
         self.save_model_path = "/blue/cjia1/yuzhang1/ARPES/work_data/model/ARPES/model6.h5"
         
         self.checkpoint_dir = "/blue/cjia1/yuzhang1/ARPES/work_data/model/ARPES/ckpt6"
-        self.ckpt_restore= False
-        #self.ckpt_path = "/blue/cjia1/yuzhang1/Tensorflow/work_data/model/ARPES/checkpoints/ckpt-..."
+        self.restore= True
+        self.model_path = "/blue/cjia1/yuzhang1/ARPES/work_data/model/ARPES/model6.h5"
         
         self.log_file = '/blue/cjia1/yuzhang1/ARPES/work_data/log/ARPES/log6.log'
         self.TB_log_dir='/blue/cjia1/yuzhang1/ARPES/work_data/log/ARPES/TB_logs6'

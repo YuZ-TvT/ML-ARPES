@@ -111,7 +111,7 @@ def Get_Band(E,V,Cut,Norm):
 
 
 
-def Calculate_Loss(test_x,test_y,test_energy,t1,t2_r,u_r,ML_model):
+def Calculate_TB_Loss(test_x,test_y,test_energy,t1,t2_r,u_r):
 
     TB_y=np.zeros((test_y.shape))
     #print(test_x.shape)
@@ -124,20 +124,7 @@ def Calculate_Loss(test_x,test_y,test_energy,t1,t2_r,u_r,ML_model):
         TB_y[i]=Spectral_Intensity(kx,ky,kz,t1,t2,u-test_energy[i])
 
     TB_loss=correlation_loss(test_y,TB_y)
-
-    if ML_model is not False:
-        #print(1)
-        model=keras.models.load_model(f'/blue/cjia1/yuzhang1/ARPES/work_data/model/ARPES/{ML_model}.h5',custom_objects={'sin': tf.math.sin})
-        one=np.ones(test_x.shape[0])
-        t1_r_v=(t1*one).reshape(-1,1)
-        t2_r_v=(t2_r*one).reshape(-1,1)
-        u_r_v=(u_r*one-test_energy/t1).reshape(-1,1)
-        x=np.hstack((test_x,t1_r_v,t2_r_v,u_r_v))
-        ML_y=model(x)
-
-        ML_loss=correlation_loss(test_y,ML_y)
-        return TB_loss, ML_loss
-    return TB_loss,0
+    return TB_loss
 
 
 
@@ -156,33 +143,6 @@ def Calculate_ML_Loss(test_x,test_y,test_energy,t1,t2_r,u_r,ML_model):
 
 
 
-def Calculate_LogLoss(test_x,test_y,test_energy,t1,t2_r,u_r,ML_model):
-    TB_y=np.zeros((test_y.shape))
-    t2=t2_r*t1
-    u=u_r*t1
-    for i in range(test_x.shape[0]):
-        kx=test_x[i,0]
-        ky=test_x[i,1]
-        kz=test_x[i,2]
-        TB_y[i]=Spectral_Intensity(kx,ky,kz,t1,t2,u-test_energy[i])
-    
-    test_y=np.log(1+test_y)
-    TB_y=np.log(1+TB_y)
-    TB_loss = correlation_loss(test_y, TB_y)
-    if ML_model is not False:
-        #print(1)
-        model=keras.models.load_model(f'/blue/cjia1/yuzhang1/ARPES/work_data/model/ARPES/{ML_model}.h5',custom_objects={'sin': tf.math.sin})
-        one=np.ones(test_x.shape[0])
-        t1_r_v=(t1*one).reshape(-1,1)
-        t2_r_v=(t2_r*one).reshape(-1,1)
-        u_r_v=(u_r*one-test_energy/t1).reshape(-1,1)
-        x=np.hstack((test_x,t1_r_v,t2_r_v,u_r_v))
-        ML_y=model(x)
-        ML_loss=correlation_loss(test_y,ML_y)
-        return TB_loss, ML_loss
-    return TB_loss,0
-
-
 def Loss_Landscape(test_x,test_y,test_energy,ML_model,graph_dir):
     u_rs=[3.7]
     grid=15
@@ -192,91 +152,11 @@ def Loss_Landscape(test_x,test_y,test_energy,ML_model,graph_dir):
         t2_rs=np.linspace(0,0.2,grid)
         for j in tqdm(range(grid)):
             for k in range(grid):
-                #TB_loss[j,k], ML_loss[j,k]=Calculate_LogLoss(test_x,test_y,test_energy,t1s[j],t2_rs[k],u_rs[i],ML_model)
+                #TB_loss[j,k]=Calculate_TB_Loss(test_x,test_y,test_energy,t1s[j],t2_rs[k],u_rs[i])
                 ML_loss[j,k]=Calculate_ML_Loss(test_x,test_y,test_energy,t1s[j],t2_rs[k],u_rs[i],ML_model)
                 
         np.save(graph_dir+'/'+f'{ML_model}_loss_u={u_rs[i]}.npy',ML_loss)
-        # TB_loss=np.load(graph_dir+'/'+f'TB_loss_u={u_rs[i]}.npy')
-        # T1,T2=np.meshgrid(t1s,t2_rs)
-        # plt.figure(figsize=(8, 8), dpi=100)
-        # plt.imshow(TB_loss, cmap='viridis_r', extent=[0.001,0.3,0,0.2],origin='lower', vmin=0.2, vmax=0.8)
-        # plt.colorbar(shrink=0.6)
 
-        # plt.contour(T1,T2,TB_loss, levels=10, colors='gray', alpha=0.5)
-        
-        # if u_rs[i]==3.7:
-        #     plt.scatter([0.18], [0.1], marker = '*', s=200, edgecolor = 'black', color='lightgreen', label = 'Analytical Fitting')
-        #     plt.legend(fontsize=17)
-        # plt.xlabel('$t_1$ (eV)', fontsize=15)
-        # plt.ylabel('$t_2/t_1$ (eV)', fontsize=15)
-        # plt.savefig(graph_dir+f'/TB_loss_u={u_rs[i]}_Norm={Norm}.png')
-
-        # if ML_model is not False:
-        #     plt.figure(figsize=(8, 8), dpi=100)
-        #     plt.imshow(ML_loss, cmap='viridis_r', extent=[t1s[0],t1s[-1], t2_rs[0],t2_rs[-1]],origin='lower', vmin=0.2, vmax=0.8)
-        #     plt.colorbar(shrink=0.6)
-
-        #     plt.contour(T1,T2,ML_loss, levels=10, colors='gray', alpha=0.5)
-        
-        #     if u_rs[i]==3.7:
-        #         plt.scatter([0.18], [0.1], marker = '*', s=200, edgecolor = 'black', color='lightgreen', label = 'Analytical Fitting')
-        #         plt.legend(fontsize=17)
-
-        #     plt.xlabel('$t_1$ (eV)', fontsize=15)
-        #     plt.ylabel('$t_2/t_1$ (eV)', fontsize=15)
-        #     plt.savefig(graph_dir+f'/{ML_model}_loss_landscape_u={u_rs[i]}_Norm={Norm}.png')
-        #     #plt.show()
-
-
-
-
-def Avg_Loss_Landscape(test_x,test_y,test_energy,ML_model,Exp_Load,Norm,graph_dir):
-    u_rs=[3.7]
-    grid=15
-    for i in range(len(u_rs)):
-        TB_loss=np.zeros((grid,grid))
-        ML_loss=np.zeros((grid,grid))
-        t1s=np.linspace(0.001,0.3,grid)
-        t2_rs=np.linspace(0,0.2,grid)
-        for j in tqdm(range(grid)):
-            for k in range(grid):
-                for l in range(len(test_x)):
-                    TB,ML=Calculate_Loss(test_x[l],test_y[l],test_energy[l],
-                                                                 t1s[j],t2_rs[k],u_rs[i],ML_model,
-                                                                 Exp_Load, Norm)
-                    TB_loss[j,k]+=TB
-                    ML_loss[j,k]+=ML
-                ML_loss[j,k]=ML_loss[j,k]/len(test_x)
-                TB_loss[j,k]=TB_loss[j,k]/len(test_y)
-        T1,T2=np.meshgrid(t1s,t2_rs)
-        plt.figure(figsize=(8, 8), dpi=100)
-        plt.imshow(TB_loss, cmap='viridis_r', extent=[0.01,0.3,0,0.2],origin='lower', vmin=0.2, vmax=0.8)
-        plt.colorbar(shrink=0.6)
-
-        plt.contour(T1,T2,TB_loss, levels=10, colors='gray', alpha=0.5)
-        
-        if u_rs[i]==3.7:
-            plt.scatter([0.18], [0.1], marker = '*', s=200, edgecolor = 'black', color='lightgreen', label = 'Analytical Fitting')
-            plt.legend(fontsize=17)
-        plt.xlabel('$t_1$ (eV)', fontsize=15)
-        plt.ylabel('$t_2/t_1$ (eV)', fontsize=15)
-        plt.savefig(graph_dir+f'/TB_loss_landscape_u={u_rs[i]}_Norm={Norm}.png')
-
-        if ML_model is not False:
-            plt.figure(figsize=(8, 8), dpi=100)
-            plt.imshow(ML_loss, cmap='viridis_r', extent=[t1s[0],t1s[-1], t2_rs[0],t2_rs[-1]],origin='lower', vmin=0.2, vmax=0.8)
-            plt.colorbar(shrink=0.6)
-
-            plt.contour(T1,T2,ML_loss, levels=10, colors='gray', alpha=0.5)
-        
-            if u_rs[i]==3.7:
-                plt.scatter([0.18], [0.1], marker = '*', s=200, edgecolor = 'black', color='lightgreen', label = 'Analytical Fitting')
-                plt.legend(fontsize=17)
-
-            plt.xlabel('$t_1$ (eV)', fontsize=15)
-            plt.ylabel('$t_2/t_1$ (eV)', fontsize=15)
-            plt.savefig(graph_dir+f'/{ML_model}_loss_landscape_u={u_rs[i]}_Norm={Norm}.png')
-            #plt.show()
 
 
 def Plot_Loss():
@@ -367,27 +247,18 @@ E=150
 momentum,energy,M,test_x1,test_y1,test_energy1=Get_Band(E,V,Cut,Norm)
 test_energy1=np.array(test_energy1,dtype=np.float32)
 
-TB_loss=Calculate_Loss(test_x1,test_y1,test_energy1,t1,t2_r,u_r,ML_model=False)
+TB_loss=Calculate_TB_Loss(test_x1,test_y1,test_energy1,t1,t2_r,u_r)
 TB_loss_all.append(TB_loss[0])
 Datasize.append(test_x1.shape[0])
-# print(test_x1.shape)
-# graph_dir=f'/blue/cjia1/yuzhang1/ARPES/work_data/graph/loss_Band/{E}ev'
-# if not os.path.exists(graph_dir):
-#     os.makedirs(graph_dir)
-# Loss_Landscape(test_x1,test_y1,test_energy1,ML_model='model6',graph_dir=graph_dir)
+
 
 
 E=80
 momentum,energy,M,test_x1,test_y1,test_energy1=Get_Band(E,V,Cut,Norm)
 test_energy1=np.array(test_energy1,dtype=np.float32)
-TB_loss=Calculate_Loss(test_x1,test_y1,test_energy1,t1,t2_r,u_r,ML_model=False)
+TB_loss=Calculate_TB_Loss(test_x1,test_y1,test_energy1,t1,t2_r,u_r)
 TB_loss_all.append(TB_loss[0])
 Datasize.append(test_x1.shape[0])
-# print(test_x1.shape)
-# graph_dir=f'/blue/cjia1/yuzhang1/ARPES/work_data/graph/loss_Band/{E}ev'
-# if not os.path.exists(graph_dir):
-#     os.makedirs(graph_dir)
-# Loss_Landscape(test_x1,test_y1,test_energy1,ML_model='model6',graph_dir=graph_dir)
 
 
 E=90
@@ -395,14 +266,10 @@ BZ='1st'
 kx,ky,M,test_x2,test_y2=Mirror(E,V,BZ,Cut,Norm)
 test_energy2=np.zeros((test_y2.shape[0]))
 
-TB_loss=Calculate_Loss(test_x2,test_y2,test_energy2,t1,t2_r,u_r,ML_model=False)
+TB_loss=Calculate_TB_Loss(test_x2,test_y2,test_energy2,t1,t2_r,u_r)
 TB_loss_all.append(TB_loss[0])
 Datasize.append(test_x2.shape[0])
-# print(test_x2.shape)
-# graph_dir=f'/blue/cjia1/yuzhang1/ARPES/work_data/graph/loss_FS/{E}ev'
-# if not os.path.exists(graph_dir):
-#     os.makedirs(graph_dir)
-# Loss_Landscape(test_x2,test_y2,test_energy2,ML_model='model6',graph_dir=graph_dir)
+
 
 
 E=[75,80,150,155]
@@ -411,7 +278,7 @@ BZ='1st'
 for i in range(len(E)):
         kx,ky,M,test_x2,test_y2=Get_FS(E[i],V,BZ,Cut,Norm)
         test_energy2=np.zeros((test_y2.shape[0]))
-        TB_loss=Calculate_Loss(test_x2,test_y2,test_energy2,t1,t2_r,u_r,ML_model=False)
+        TB_loss=Calculate_TB_Loss(test_x2,test_y2,test_energy2,t1,t2_r,u_r)
         TB_loss_all.append(TB_loss[0])
         Datasize.append(test_x2.shape[0])
 TB_loss_all=np.array(TB_loss_all)

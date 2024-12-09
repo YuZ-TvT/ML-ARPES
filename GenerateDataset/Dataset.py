@@ -65,9 +65,10 @@ def Run_all_config(kx,ky,E,t1,t2,u,grid,file):
 @jit
 def TB_Para(n_E,n_t1,n_t2,n_u):
     E=np.random.uniform(70,160,size=(n_E))
-
-    t1=np.linspace(0.001,0.25,n_t1) #0.18
-    t2=np.linspace(0,0.2,n_t2) #0.1
+    t1=np.random.uniform(0.0001,0.25,size=n_t1)
+    t2=np.random.uniform(0,0.2,size=n_t2)
+    # t1=np.linspace(0.001,0.25,n_t1) #0.18
+    # t2=np.linspace(0,0.2,n_t2) #0.1
     u=np.random.uniform(3.0,4.5,size=(n_u)) #3.7
     return E,t1,t2,u
 
@@ -92,10 +93,10 @@ def Generate_Dataset():
 
     para_size=len(E)*len(t1)*len(t2)*len(u)
     grid=60
-    kx=np.random.uniform(-1,0,grid)
-    ky=np.random.uniform(0,1,grid)
-    # kx = np.linspace(-3, 1, grid)
-    # ky = np.linspace(-1, 3, grid)
+    # kx=np.random.uniform(-1,0,grid)
+    # ky=np.random.uniform(0,1,grid)
+    kx = np.linspace(-1, 0, grid)
+    ky = np.linspace(0, 1, grid)
     total_size=para_size*grid*grid
     print('Total size for dataset:'+str(total_size))
     print("--------Begin Generate Dataset---------")

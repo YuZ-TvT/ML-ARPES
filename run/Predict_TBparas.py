@@ -241,7 +241,7 @@ print(test_energy[0].shape)
 
 # # for i in range(len(test_y)):
 # #     test_y[i]=np.log(test_y[i]+1)
-predict_TB_paras('All','Ek+FS',test_x,test_y,test_energy,ML_model='model')
+predict_TB_paras('All','Ek+FS',test_x,test_y,test_energy,ML_model='model6')
 
 
 

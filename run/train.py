@@ -54,39 +54,20 @@ def get_model(config):
 
 def train_model(config):
     logger = setup_logger(config.log_file)
-
-    model = get_model(config)
+    if config.restore:
+        path= config.model_path
+        model = tf.keras.models.load_model(path,custom_objects={'sin': tf.math.sin})
+    else:
+        model = get_model(config)
     lr_scheduler=get_scheduler(config)
     optimizer = get_optimizer(config)
-    loss_function = get_loss_fn(config)
-
-    model.compile(optimizer=optimizer,
-                  loss=loss_function)
-    checkpoint_path = config.checkpoint_dir + '/ckpt-{epoch:02d}-{val_loss:.5f}'
-    
+    loss_function = get_loss_fn(config)    
     train_data, val_data = get_data(config)
     
     
-    '''
-    Checkpoint Restore
-    '''
-    initial_epoch = 0
-    if config.ckpt_restore:
-        checkpoint = tf.train.Checkpoint(model=model)
-        checkpoint_path=config.ckpt_path
-        checkpoint.restore(checkpoint_path).assert_consumed()
-        logger.info('Restored from: {checkpoint_path}')
-        match = re.search(r'ckpt-(\d+)-', checkpoint_path)
-        initial_epoch = int(match.group(1))+1
     
-    
-    checkpoint_callback = tf.keras.callbacks.ModelCheckpoint(
-        checkpoint_path,
-        save_weights_only=True,
-        monitor="val_loss",
-        mode="min",
-        save_best_only=True
-        )
+    model.compile(optimizer=optimizer,
+                  loss=loss_function)
         
     tensorboard_callback=tf.keras.callbacks.TensorBoard(
         log_dir=config.TB_log_dir,
@@ -106,8 +87,7 @@ def train_model(config):
         epochs=config.epochs,
         validation_data=val_data,
         verbose=1,
-        callbacks=[lr_scheduler,checkpoint_callback,tensorboard_callback],
-        initial_epoch=initial_epoch
+        callbacks=[lr_scheduler,tensorboard_callback]
         )
     
     model.save(config.save_model_path)

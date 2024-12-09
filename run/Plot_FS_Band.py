@@ -111,8 +111,7 @@ def Get_Band(E,V,Cut,Norm):
 
 
 
-
-def Predict_FS(kx,ky,E,V,t1,t2_r,u_r,M,ML_model,Exp_Load):
+def Predict_FS(kx,ky,E,V,t1,t2_r,u_r,M,ML_model):
     graph_dir='/blue/cjia1/yuzhang1/ARPES/work_data/graph/FS'
     t2=t2_r*t1
     u=u_r*t1
@@ -135,9 +134,6 @@ def Predict_FS(kx,ky,E,V,t1,t2_r,u_r,M,ML_model,Exp_Load):
         train_x=np.array(x)
         train_y=model.predict(train_x) ## 1 dim 
         M_ML=Reshape_M(kx,ky,train_y)
-        if Exp_Load:
-            M_ML=np.log(M_ML+1)
-
         dir=graph_dir+f'/ML/{ML_model}/'
         if not os.path.exists(dir):
              os.makedirs(dir)
@@ -145,7 +141,7 @@ def Predict_FS(kx,ky,E,V,t1,t2_r,u_r,M,ML_model,Exp_Load):
 
 
 
-def Predict_Band(momentum,energy,E,V,t1,t2_r,u_r,M, ML_model, Exp_Load):
+def Predict_Band(momentum,energy,E,V,t1,t2_r,u_r,M, ML_model):
     graph_dir='/blue/cjia1/yuzhang1/ARPES/work_data/graph/Band/'
     t2=t2_r*t1
     u=u_r*t1
@@ -166,9 +162,6 @@ def Predict_Band(momentum,energy,E,V,t1,t2_r,u_r,M, ML_model, Exp_Load):
         train_y=model.predict(train_x)
         #print(train_y.shape)
         M_ML=Reshape_M(momentum,energy,train_y)
-        if Exp_Load:
-            M_ML=np.log(M_ML+1)
-
         dir=graph_dir+f'/{ML_model}/'
         if not os.path.exists(dir):
              os.makedirs(dir)
