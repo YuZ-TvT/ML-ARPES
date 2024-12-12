@@ -131,12 +131,25 @@ def Calculate_TB_Loss(test_x,test_y,test_energy,t1,t2_r,u_r):
 def Calculate_ML_Loss(test_x,test_y,test_energy,t1,t2_r,u_r,ML_model):
 
     model=keras.models.load_model(f'/blue/cjia1/yuzhang1/ARPES/work_data/model/ARPES/{ML_model}.h5',custom_objects={'sin': tf.math.sin})
-    one=np.ones(test_x.shape[0])
-    t1_r_v=(t1*one).reshape(-1,1)
-    t2_r_v=(t2_r*one).reshape(-1,1)
-    u_r_v=(u_r*one-test_energy/t1).reshape(-1,1)
-    x=np.hstack((test_x,t1_r_v,t2_r_v,u_r_v))
-    ML_y=model(x)
+    ones_vector = tf.ones(test_x.shape[0])
+    #print(ones_vector.shape)
+    t1_vector = tf.expand_dims(t1 * ones_vector,axis=-1) # increase dimension
+    t2_vector = tf.expand_dims(t2_r * ones_vector,axis=-1)
+    #print(t1_vector.shape)
+    u_vector = tf.expand_dims(u_r * ones_vector,axis=-1)
+    test_energy_r = tf.expand_dims(test_energy/t1,axis=-1)
+    #print(test_energy_r.shape)
+    
+    u_vector=u_vector-test_energy_r
+    #print(u_vector.shape)
+    x_in = tf.concat((test_x, t1_vector, t2_vector, u_vector), axis=1)
+    
+    # one=np.ones(test_x.shape[0])
+    # t1_r_v=(t1*one).reshape(-1,1)
+    # t2_r_v=(t2_r*one).reshape(-1,1)
+    # u_r_v=(u_r*one-test_energy/t1).reshape(-1,1)
+    # x=np.hstack((test_x,t1_r_v,t2_r_v,u_r_v))
+    ML_y=model(x_in)
 
     ML_loss=correlation_loss(test_y,ML_y)
     return ML_loss
@@ -144,90 +157,182 @@ def Calculate_ML_Loss(test_x,test_y,test_energy,t1,t2_r,u_r,ML_model):
 
 
 def Loss_Landscape(test_x,test_y,test_energy,ML_model,graph_dir):
-    u_rs=[3.7]
+    u_rs=[3.763]
     grid=15
     for i in range(len(u_rs)):
         ML_loss=np.zeros((grid,grid))
+        TB_loss=np.zeros((grid,grid))
         t1s=np.linspace(0.001,0.3,grid)
         t2_rs=np.linspace(0,0.2,grid)
         for j in tqdm(range(grid)):
             for k in range(grid):
-                #TB_loss[j,k]=Calculate_TB_Loss(test_x,test_y,test_energy,t1s[j],t2_rs[k],u_rs[i])
-                ML_loss[j,k]=Calculate_ML_Loss(test_x,test_y,test_energy,t1s[j],t2_rs[k],u_rs[i],ML_model)
+                TB_loss[j,k]=Calculate_TB_Loss(test_x,test_y,test_energy,t1s[j],t2_rs[k],u_rs[i])
+                #ML_loss[j,k]=Calculate_ML_Loss(test_x,test_y,test_energy,t1s[j],t2_rs[k],u_rs[i],ML_model)
                 
         np.save(graph_dir+'/'+f'{ML_model}_loss_u={u_rs[i]}.npy',ML_loss)
 
 
 
-def Plot_Loss():
-    ML_model='model1'
-    u=3.7
+def map_range(value, from_low, from_high, to_low, to_high):
+    from_range = from_high - from_low
+    to_range = to_high - to_low
+    scaled_value = float(value - from_low) / float(from_range)
+    return to_low + (scaled_value * to_range)
+
+
+def Plot_Loss(t1_low,t1_high, t2_low, t2_high, grid, loss_dir,Datasize,u,ML_model):
+    loss_all=[]
     E=80
-    graph_dir=f'/blue/cjia1/yuzhang1/ARPES/work_data/graph/loss_Band/{E}ev'
-    TB_loss1=np.load(graph_dir+'/'+f'{ML_model}_loss_u={u}.npy')
+    graph_dir=loss_dir+f'/loss_Band/{E}ev'
+    loss_all.append(np.load(graph_dir+'/'+f'{ML_model}_loss_u={u}.npy'))
 
     E=150
-    graph_dir=f'/blue/cjia1/yuzhang1/ARPES/work_data/graph/loss_Band/{E}ev'
-    TB_loss2=np.load(graph_dir+'/'+f'{ML_model}_loss_u={u}.npy')
-
-    E=75
-    graph_dir=f'/blue/cjia1/yuzhang1/ARPES/work_data/graph/loss_FS/{E}ev'
-    TB_loss3=np.load(graph_dir+'/'+f'{ML_model}_loss_u={u}.npy')
-
-    E=80
-    graph_dir=f'/blue/cjia1/yuzhang1/ARPES/work_data/graph/loss_FS/{E}ev'
-    TB_loss4=np.load(graph_dir+'/'+f'{ML_model}_loss_u={u}.npy')
-
-    E=90
-    graph_dir=f'/blue/cjia1/yuzhang1/ARPES/work_data/graph/loss_FS/{E}ev'
-    TB_loss5=np.load(graph_dir+'/'+f'{ML_model}_loss_u={u}.npy')
-
-    E=150
-    graph_dir=f'/blue/cjia1/yuzhang1/ARPES/work_data/graph/loss_FS/{E}ev'
-    TB_loss6=np.load(graph_dir+'/'+f'{ML_model}_loss_u={u}.npy')
-
-    E=155
-    graph_dir=f'/blue/cjia1/yuzhang1/ARPES/work_data/graph/loss_FS/{E}ev'
-    TB_loss7=np.load(graph_dir+'/'+f'{ML_model}_loss_u={u}.npy')
-
-    grid=15
-    t1s=np.linspace(0.001,0.3,grid)
-    t2_rs=np.linspace(0,0.2,grid)
-    #TB_loss_all=np.stack([TB_loss1,TB_loss2,TB_loss3,TB_loss4,TB_loss5,TB_loss6,TB_loss7],axis=0)
-    #print(TB_loss_all.shape)
-    #TB_loss=np.max(TB_loss_all,axis=0)
-    #TB_loss=(TB_loss1+TB_loss2+TB_loss3+TB_loss4+TB_loss5+TB_loss6+TB_loss7)/7.0
-    TB_loss=(TB_loss1*23616+TB_loss2*16443+TB_loss3*1296+TB_loss4*1225+TB_loss5*1122+TB_loss6*625+TB_loss7*600)/(23616+16443+1296+1225+1122+625+600)
+    graph_dir=loss_dir+f'/loss_Band/{E}ev'
+    loss_all.append(np.load(graph_dir+'/'+f'{ML_model}_loss_u={u}.npy'))
     
+    E_all=[75,80,90,150,155]
+    for E in E_all:
+        graph_dir=loss_dir+f'/loss_FS/{E}ev'
+        loss_all.append(np.load(graph_dir+'/'+f'{ML_model}_loss_u={u}.npy'))
+
+    loss_all=np.array(loss_all)
+    
+    t1s=np.linspace(t1_low,t1_high,grid)
+    t2_rs=np.linspace(t2_low,t2_high,grid)
+    
+    loss=0
+    total_size=0
+    for i in range(loss_all.shape[0]):
+        loss += Datasize[i]*loss_all[i]
+        total_size += Datasize[i]
+        
+    loss = loss/total_size
     
     
     T1,T2=np.meshgrid(t1s,t2_rs)
     
-    min_index = np.unravel_index(np.argmin(TB_loss), TB_loss.shape)
-    print(min_index)
-    min_value = TB_loss[min_index]
+    min_index = np.unravel_index(np.argmin(loss), loss.shape)
+    # print(min_index)
+    # min_value = loss[min_index]
 
     plt.figure(figsize=(8, 8), dpi=100)
-
-    plt.imshow(TB_loss, cmap='viridis_r',extent=[-0.0056, 0.3066, -0.0066, 0.2066],origin='lower', vmin=0.0, vmax=0.8)
+    #extent=[0.001, 0.30, 0, 0.20]
+    plt.imshow(loss.T ,cmap='plasma_r',origin='lower', vmin=0.0, vmax=0.8)
     plt.colorbar(shrink=0.6)
+    plt.scatter([map_range(0.128, t1_low, t1_high, 0, grid-1)], [map_range(0.059, t2_low, t2_high, 0, grid-1)], marker='o', color='yellow', s=100, edgecolor='black', label='ML Fitting')
+    plt.scatter([map_range(0.18, t1_low, t1_high, 0, grid-1)], [map_range(0.1, t2_low, t2_high, 0, grid-1)], marker='*', color='lightgreen', s=100, edgecolor='black', label='Projected Analytical Fitting')
     
-    plt.contour(T1,T2,TB_loss, levels=[0.1], colors='red', alpha=0.5)
-    
-    plt.scatter(0.128, 0.059, marker='o', color='yellow', s=100, edgecolor='black', label='Projected ML Fitting')
-    
-    plt.scatter([0.18], [0.1], marker = '*', s=200, edgecolor = 'black', color='lightgreen', label = 'Analytical Fitting')
+    plt.contour(loss.T, levels=[0.08], colors='gray', alpha=0.5)
+    plt.xticks([map_range(i, t1_low, t1_high, 0, grid-1) for i in [0,0.1,0.2,0.3]], [0,0.1,0.2,0.3])
+    plt.yticks([map_range(i, t2_low, t2_high, 0, grid-1) for i in [0,0.05,0.1,0.15,0.2]], [0,0.05,0.1,0.15,0.2])
     plt.legend(fontsize=17)
+    
+    
+
     plt.xlabel('$t_1$ (eV)', fontsize=15)
     plt.ylabel('$t_2/t_1$ (eV)', fontsize=15)
-    graph_dir=f'/blue/cjia1/yuzhang1/ARPES/work_data/graph/loss_combine'
+    graph_dir=loss_dir+f'/loss_combine'
     plt.savefig(graph_dir+f'/{ML_model}_Weightedloss_u={u}.png')
 
 
 
+Datasize=[23616,16443,1296,1225,1122,625,600]
+loss_dir='/blue/cjia1/yuzhang1/ARPES/work_data/graph'
+Plot_Loss(t1_low=0.001,t1_high=0.3, t2_low=0, t2_high=0.2, grid=15, loss_dir=loss_dir,Datasize=Datasize,u=3.763,ML_model='model1')
 
-#Plot_Loss()
 
+
+
+#### uncomment the following part to calculate loss for specifical t1 t2 u
+'''
+current_time = datetime.datetime.now()
+print("Current Time:", current_time.strftime("%Y-%m-%d %H:%M:%S"))
+test_x=[]
+test_y=[]
+test_energy=[]
+Norm=False
+Cut=True
+V=12
+
+t1=0.128
+t2_r=0.1
+u_r=3.763
+
+ML_model='model1'
+
+TB_loss_all=[]
+Datasize=[]
+E=150
+momentum,energy,M,test_x1,test_y1,test_energy1=Get_Band(E,V,Cut,Norm)
+test_energy1=np.array(test_energy1,dtype=np.float32)
+
+# graph_dir=f'/blue/cjia1/yuzhang1/ARPES/work_data/graph/loss_Band/{E}ev'
+# Loss_Landscape(test_x1,test_y1,test_energy1,ML_model,graph_dir)
+
+TB_loss=Calculate_ML_Loss(test_x1,test_y1,test_energy1,t1,t2_r,u_r,ML_model)
+TB_loss_all.append(TB_loss)
+Datasize.append(test_x1.shape[0])
+
+
+
+E=80
+momentum,energy,M,test_x1,test_y1,test_energy1=Get_Band(E,V,Cut,Norm)
+test_energy1=np.array(test_energy1,dtype=np.float32)
+# graph_dir=f'/blue/cjia1/yuzhang1/ARPES/work_data/graph/loss_Band/{E}ev'
+# Loss_Landscape(test_x1,test_y1,test_energy1,ML_model,graph_dir)
+
+#TB_loss=Calculate_TB_Loss(test_x1,test_y1,test_energy1,t1,t2_r,u_r)
+TB_loss=Calculate_ML_Loss(test_x1,test_y1,test_energy1,t1,t2_r,u_r,ML_model)
+TB_loss_all.append(TB_loss)
+Datasize.append(test_x1.shape[0])
+
+
+E=90
+BZ='1st'
+kx,ky,M,test_x2,test_y2=Mirror(E,V,BZ,Cut,Norm)
+test_energy2=np.zeros((test_y2.shape[0]),dtype=np.float32)
+# graph_dir=f'/blue/cjia1/yuzhang1/ARPES/work_data/graph/loss_FS/{E}ev'
+# Loss_Landscape(test_x2,test_y2,test_energy2,ML_model,graph_dir)
+#TB_loss=Calculate_TB_Loss(test_x2,test_y2,test_energy2,t1,t2_r,u_r)
+TB_loss=Calculate_ML_Loss(test_x2,test_y2,test_energy2,t1,t2_r,u_r,ML_model)
+
+TB_loss_all.append(TB_loss)
+Datasize.append(test_x2.shape[0])
+
+
+
+E=[75,80,150,155]
+BZ='1st'
+
+for i in range(len(E)):
+        kx,ky,M,test_x2,test_y2=Get_FS(E[i],V,BZ,Cut,Norm)
+        test_energy2=np.zeros((test_y2.shape[0]),dtype=np.float32)
+        # graph_dir=f'/blue/cjia1/yuzhang1/ARPES/work_data/graph/loss_FS/{E[i]}ev'
+        # Loss_Landscape(test_x2,test_y2,test_energy2,ML_model,graph_dir)
+        # TB_loss=Calculate_TB_Loss(test_x2,test_y2,test_energy2,t1,t2_r,u_r)
+        TB_loss=Calculate_ML_Loss(test_x2,test_y2,test_energy2,t1,t2_r,u_r,ML_model)
+        TB_loss_all.append(TB_loss)
+        Datasize.append(test_x2.shape[0])
+        
+        
+TB_loss_all=np.array(TB_loss_all)
+Datasize=np.array(Datasize)
+print(TB_loss_all.shape)
+
+total_data=0
+for i in range(len(TB_loss_all)):
+    TB_loss+= TB_loss_all[i]*Datasize[i]
+    total_data += Datasize[i]
+
+print(f'Weighted Loss: {TB_loss/total_data}')
+'''
+
+
+
+
+#### uncomment the following part to calculate losslandscape
+
+'''
 current_time = datetime.datetime.now()
 print("Current Time:", current_time.strftime("%Y-%m-%d %H:%M:%S"))
 test_x=[]
@@ -241,34 +346,43 @@ t1=0.128
 t2_r=0.059
 u_r=3.763
 
+ML_model='model1'
+
 TB_loss_all=[]
 Datasize=[]
 E=150
 momentum,energy,M,test_x1,test_y1,test_energy1=Get_Band(E,V,Cut,Norm)
 test_energy1=np.array(test_energy1,dtype=np.float32)
 
-TB_loss=Calculate_TB_Loss(test_x1,test_y1,test_energy1,t1,t2_r,u_r)
-TB_loss_all.append(TB_loss[0])
-Datasize.append(test_x1.shape[0])
+graph_dir=f'/blue/cjia1/yuzhang1/ARPES/work_data/graph/loss_Band/{E}ev'
+Loss_Landscape(test_x1,test_y1,test_energy1,ML_model,graph_dir)
+
+# TB_loss=Calculate_TB_Loss(test_x1,test_y1,test_energy1,t1,t2_r,u_r)
+# TB_loss_all.append(TB_loss[0])
+# Datasize.append(test_x1.shape[0])
 
 
 
 E=80
 momentum,energy,M,test_x1,test_y1,test_energy1=Get_Band(E,V,Cut,Norm)
 test_energy1=np.array(test_energy1,dtype=np.float32)
-TB_loss=Calculate_TB_Loss(test_x1,test_y1,test_energy1,t1,t2_r,u_r)
-TB_loss_all.append(TB_loss[0])
-Datasize.append(test_x1.shape[0])
+graph_dir=f'/blue/cjia1/yuzhang1/ARPES/work_data/graph/loss_Band/{E}ev'
+Loss_Landscape(test_x1,test_y1,test_energy1,ML_model,graph_dir)
+
+# TB_loss=Calculate_TB_Loss(test_x1,test_y1,test_energy1,t1,t2_r,u_r)
+# TB_loss_all.append(TB_loss[0])
+# Datasize.append(test_x1.shape[0])
 
 
 E=90
 BZ='1st'
 kx,ky,M,test_x2,test_y2=Mirror(E,V,BZ,Cut,Norm)
-test_energy2=np.zeros((test_y2.shape[0]))
-
-TB_loss=Calculate_TB_Loss(test_x2,test_y2,test_energy2,t1,t2_r,u_r)
-TB_loss_all.append(TB_loss[0])
-Datasize.append(test_x2.shape[0])
+test_energy2=np.zeros((test_y2.shape[0]),dtype=np.float32)
+graph_dir=f'/blue/cjia1/yuzhang1/ARPES/work_data/graph/loss_FS/{E}ev'
+Loss_Landscape(test_x2,test_y2,test_energy2,ML_model,graph_dir)
+# TB_loss=Calculate_TB_Loss(test_x2,test_y2,test_energy2,t1,t2_r,u_r)
+# TB_loss_all.append(TB_loss[0])
+# Datasize.append(test_x2.shape[0])
 
 
 
@@ -277,17 +391,23 @@ BZ='1st'
 
 for i in range(len(E)):
         kx,ky,M,test_x2,test_y2=Get_FS(E[i],V,BZ,Cut,Norm)
-        test_energy2=np.zeros((test_y2.shape[0]))
-        TB_loss=Calculate_TB_Loss(test_x2,test_y2,test_energy2,t1,t2_r,u_r)
-        TB_loss_all.append(TB_loss[0])
-        Datasize.append(test_x2.shape[0])
-TB_loss_all=np.array(TB_loss_all)
-Datasize=np.array(Datasize)
-print(TB_loss_all.shape)
+        test_energy2=np.zeros((test_y2.shape[0]),dtype=np.float32)
+        graph_dir=f'/blue/cjia1/yuzhang1/ARPES/work_data/graph/loss_FS/{E[i]}ev'
+        Loss_Landscape(test_x2,test_y2,test_energy2,ML_model,graph_dir)
+        # TB_loss=Calculate_TB_Loss(test_x2,test_y2,test_energy2,t1,t2_r,u_r)
+        # TB_loss_all.append(TB_loss[0])
+        # Datasize.append(test_x2.shape[0])
+        
+        
+# TB_loss_all=np.array(TB_loss_all)
+# Datasize=np.array(Datasize)
+# print(TB_loss_all.shape)
 
-total_data=0
-for i in range(len(TB_loss_all)):
-    TB_loss+= TB_loss_all[i]*Datasize[i]
-    total_data += Datasize[i]
+# total_data=0
+# for i in range(len(TB_loss_all)):
+#     TB_loss+= TB_loss_all[i]*Datasize[i]
+#     total_data += Datasize[i]
 
-print(f'Weighted Loss: {TB_loss/total_data}')
+# print(f'Weighted Loss: {TB_loss/total_data}')
+
+'''

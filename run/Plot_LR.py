@@ -4,6 +4,9 @@ import numpy as np
 import argparse
 import os
 
+##### plot learning curve
+
+
 def Tensorboard_loss(directory):
     steps = []
     train_losses = []

@@ -74,10 +74,10 @@ def TB_Para(n_E,n_t1,n_t2,n_u):
 
 
 
-def Generate_Dataset():
+def Generate_Dataset(work_dir='/blue/cjia1/yuzhang1/ARPES/work_data/data/ARPES/1stBZ'):
     #E,t1,t2,u=TB_Para(1,1,1,1)
     E,t1,t2,u=TB_Para(30,24,24,16)
-    work_dir='/blue/cjia1/yuzhang1/ARPES/work_data/data/ARPES/1stBZ'
+
     params={
         "Photon Energy":E,
         "t1":t1,
@@ -141,5 +141,5 @@ def Generate_Dataset():
 
 
 if __name__ == "__main__":
-    Generate_Dataset()
+    Generate_Dataset(work_dir='/blue/cjia1/yuzhang1/ARPES/work_data/data/ARPES/1stBZ')
 

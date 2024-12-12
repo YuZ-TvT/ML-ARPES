@@ -84,7 +84,7 @@ def Get_Band(E,V,Cut,Norm):
 
     if Cut:
         #print(energy)
-        indices_energy=np.where((energy>=-0.30)&(energy<=0))[0]
+        indices_energy=np.where((energy>=-0.20)&(energy<=0))[0]
         #print(indices_energy.shape)
         energy=energy[indices_energy]
         indices_momentum=np.where((momentum>=-1)&(momentum<=1))[0]
@@ -110,9 +110,8 @@ def Get_Band(E,V,Cut,Norm):
 
 
 
-
-def Predict_FS(kx,ky,E,V,t1,t2_r,u_r,M,ML_model):
-    graph_dir='/blue/cjia1/yuzhang1/ARPES/work_data/graph/FS'
+def Predict_FS(kx,ky,E,V,t1,t2_r,u_r,M,ML_model,graph_dir):
+    
     t2=t2_r*t1
     u=u_r*t1
     x=[]
@@ -141,8 +140,8 @@ def Predict_FS(kx,ky,E,V,t1,t2_r,u_r,M,ML_model):
 
 
 
-def Predict_Band(momentum,energy,E,V,t1,t2_r,u_r,M, ML_model):
-    graph_dir='/blue/cjia1/yuzhang1/ARPES/work_data/graph/Band/'
+def Predict_Band(momentum,energy,E,V,t1,t2_r,u_r,M, ML_model,graph_dir):
+    
     t2=t2_r*t1
     u=u_r*t1
     train_x=[]
@@ -183,46 +182,28 @@ Cut=True
 V=12
 
 # E=150
+# graph_dir='/blue/cjia1/yuzhang1/ARPES/work_data/graph/Band/'
 # momentum,energy,M,test_x1,test_y1,test_energy1=Get_Band(E,V,Cut,Norm)
 # test_energy1=np.array(test_energy1,dtype=np.float32)
-# Predict_Band(momentum,energy,E,V,t1=0.128,t2_r=0.059,u_r=3.763,M=M, ML_model=False, Exp_Load=False)
-# Predict_Band(momentum,energy,E,V,t1=0.18,t2_r=0.1,u_r=3.7,M=M, ML_model=False, Exp_Load=False)
+# Predict_Band(momentum,energy,E,V,t1=0.128,t2_r=0.059,u_r=3.763,M=M, ML_model='model1', graph_dir=graph_dir)
+# Predict_Band(momentum,energy,E,V,t1=0.18,t2_r=0.1,u_r=3.7,M=M, ML_model='model1', graph_dir=graph_dir)
 # #Predict_Band(momentum,energy,E,V,t1=0.061,t2_r=0.0,u_r=3.91,M=M, ML_model='model1', Exp_Load=False)
 # #print(test_energy.shape)
 
 # E=80
 # momentum,energy,M,test_xi,test_yi,test_energyi=Get_Band(E,V,Cut,Norm)
 # test_energyi=np.array(test_energyi,dtype=np.float32)
-# Predict_Band(momentum,energy,E,V,t1=0.128,t2_r=0.059,u_r=3.763,M=M, ML_model=False, Exp_Load=False)
-# Predict_Band(momentum,energy,E,V,t1=0.18,t2_r=0.1,u_r=3.7,M=M, ML_model=False, Exp_Load=False)
-# #Predict_Band(momentum,energy,E,V,t1=0.061,t2_r=0.0,u_r=3.91,M=M, ML_model='model1', Exp_Load=False)
-# print(test_energyi.shape)
-#test_energyi=(test_energyi-0.2)/0.8
+# Predict_Band(momentum,energy,E,V,t1=0.128,t2_r=0.059,u_r=3.763,M=M, ML_model='model1',  graph_dir=graph_dir)
+# Predict_Band(momentum,energy,E,V,t1=0.18,t2_r=0.1,u_r=3.7,M=M, ML_model='model1',  graph_dir=graph_dir)
 
-# test_x1=np.concatenate((test_x1,test_xi),axis=0)
-# test_y1=np.concatenate((test_y1,test_yi),axis=0)
-# test_energy1=np.concatenate((test_energy1,test_energyi))
-# print(test_energy1.shape)
 
 
 E=[75,80,90,150,155]
-
-# E=155
+graph_dir='/blue/cjia1/yuzhang1/ARPES/work_data/graph/FS'
 BZ='1st'
-# kx,ky,M,test_x2,test_y2=Get_FS(E,V,BZ,Cut,Norm)
-# test_energy2=np.zeros((test_y2.shape[0]))
-# Predict_FS(kx,ky,E,V,t1=0.18,t2_r=0.1,u_r=3.7,M=M,ML_model=False,Exp_Load=False)
-# #Predict_FS(kx,ky,E[0],V,t1=0.148,t2_r=0.075,u_r=3.743,M=M,ML_model='model1',Exp_Load=False)
-# print(test_energy2.shape)
 for i in range(len(E)):
         kx,ky,M,test_xi,test_yi=Get_FS(E[i],V,BZ,Cut,Norm)
-        Predict_FS(kx,ky,E[i],V,t1=0.128,t2_r=0.059,u_r=3.763,M=M,ML_model=False,Exp_Load=False)
-        Predict_FS(kx,ky,E[i],V,t1=0.18,t2_r=0.1,u_r=3.7,M=M,ML_model=False,Exp_Load=False)
-        #Predict_FS(kx,ky,E[i],V,t1=0.148,t2_r=0.075,u_r=3.743,M=M,ML_model='model1',Exp_Load=False)
-#         test_energyi=np.zeros((test_yi.shape[0]))
-#         test_x2=np.concatenate((test_x2,test_xi),axis=0)
-#         test_y2=np.concatenate((test_y2,test_yi),axis=0)
-#         test_energy2=np.concatenate((test_energy2,test_energyi))
-# print(test_energy2.shape)
+        Predict_FS(kx,ky,E[i],V,t1=0.128,t2_r=0.059,u_r=3.763,M=M,ML_model='model1',graph_dir=graph_dir)
+        Predict_FS(kx,ky,E[i],V,t1=0.18,t2_r=0.1,u_r=3.7,M=M,ML_model='model1',graph_dir=graph_dir)
 
 
