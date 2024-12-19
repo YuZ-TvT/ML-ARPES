@@ -3,6 +3,8 @@ import time
 from numba import jit
 from tqdm import tqdm
 import json
+import argparse
+import os
 
 @jit
 def FS_simulation(kx,ky,E,t1,t2_r,u_r,grid):
@@ -41,7 +43,7 @@ def FS_simulation(kx,ky,E,t1,t2_r,u_r,grid):
                 S2 = 1 / (p2**2 + 0.05**2)
                 M1 += S1 / ((zk - z0)**2 + 0.1**2)
                 M2 += S2 / ((zk - z0)**2 + 0.1**2)
-            data.append([kx[i],ky[j],z0,t1,t2_r,u_r,(M1+M2)/1000000])
+            data.append([kx[i],ky[j],z0,t1,t2_r,u_r,(M1+M2)/100000])
     data=np.array(data)
     #print(data.shape)
     return data
@@ -65,18 +67,19 @@ def Run_all_config(kx,ky,E,t1,t2,u,grid,file):
 @jit
 def TB_Para(n_E,n_t1,n_t2,n_u):
     E=np.random.uniform(70,160,size=(n_E))
-    t1=np.random.uniform(0.0001,0.25,size=n_t1)
+    t1=np.random.uniform(0,0.3,size=n_t1)
     t2=np.random.uniform(0,0.2,size=n_t2)
     # t1=np.linspace(0.001,0.25,n_t1) #0.18
     # t2=np.linspace(0,0.2,n_t2) #0.1
-    u=np.random.uniform(3.0,4.5,size=(n_u)) #3.7
+    u=np.random.uniform(2.5,4.5,size=(n_u)) #3.7
     return E,t1,t2,u
 
 
 
-def Generate_Dataset(work_dir='/blue/cjia1/yuzhang1/ARPES/work_data/data/ARPES/1stBZ'):
+def Generate_Dataset(work_dir='../work_data/data/ARPES/Scaled'):
     #E,t1,t2,u=TB_Para(1,1,1,1)
-    E,t1,t2,u=TB_Para(30,24,24,16)
+    n_paras=12
+    E,t1,t2,u=TB_Para(n_paras,n_paras,n_paras,n_paras)
 
     params={
         "Photon Energy":E,
@@ -92,16 +95,16 @@ def Generate_Dataset(work_dir='/blue/cjia1/yuzhang1/ARPES/work_data/data/ARPES/1
 
 
     para_size=len(E)*len(t1)*len(t2)*len(u)
-    grid=60
+    grid=201
     # kx=np.random.uniform(-1,0,grid)
     # ky=np.random.uniform(0,1,grid)
-    kx = np.linspace(-1, 0, grid)
-    ky = np.linspace(0, 1, grid)
+    kx = np.linspace(-3, 1, grid)
+    ky = np.linspace(-1, 3, grid)
     total_size=para_size*grid*grid
     print('Total size for dataset:'+str(total_size))
     print("--------Begin Generate Dataset---------")
 
-    file=work_dir+'/'+'Kxyz_24Para_60Grid.txt'
+    file=work_dir+'/'+f'Kxyz_{n_paras}Para_{grid}Grid.txt'
 
     Run_all_config(kx,ky,E,t1,t2,u,grid,file)
     #print('Time for Each Calculation:'+ str(Time))
@@ -130,7 +133,7 @@ def Generate_Dataset(work_dir='/blue/cjia1/yuzhang1/ARPES/work_data/data/ARPES/1
     y_train_dataset=dataset[:train_size,-1]
     y_val_dataset=dataset[train_size:(train_size+val_size),-1]
     y_test_dataset=dataset[(train_size+val_size):,-1]
-    np.savez(work_dir+'/'+'Kxyz_24Para_60Grid.npz',train_x=x_train_dataset,valid_x=x_val_dataset,test_x=x_test_dataset,\
+    np.savez(work_dir+'/'+f'Kxyz_{n_paras}Para_{grid}Grid.npz',train_x=x_train_dataset,valid_x=x_val_dataset,test_x=x_test_dataset,\
             train_y=y_train_dataset, valid_y=y_val_dataset,test_y=y_test_dataset)
     #print(x_test_dataset)
     #print(y_test_dataset)
@@ -141,5 +144,13 @@ def Generate_Dataset(work_dir='/blue/cjia1/yuzhang1/ARPES/work_data/data/ARPES/1
 
 
 if __name__ == "__main__":
-    Generate_Dataset(work_dir='/blue/cjia1/yuzhang1/ARPES/work_data/data/ARPES/1stBZ')
+    parser = argparse.ArgumentParser(description='Generate Dataset Using Tighting Binding Model.')
+    parser.add_argument('--work_dir',
+                        type=str,
+                        default='../work_data/data/ARPES/1stBZ',
+                        help='Folder Name to Store Dataset')
+    args = parser.parse_args()
+    if not os.path.exists(args.work_dir):
+        os.makedirs(args.work_dir)
+    Generate_Dataset(args.work_dir)
 
