@@ -169,7 +169,7 @@ def Loss_Landscape(test_x,test_y,test_energy,ML_model,graph_dir):
                 TB_loss[j,k]=Calculate_TB_Loss(test_x,test_y,test_energy,t1s[j],t2_rs[k],u_rs[i])
                 #ML_loss[j,k]=Calculate_ML_Loss(test_x,test_y,test_energy,t1s[j],t2_rs[k],u_rs[i],ML_model)
                 
-        np.save(graph_dir+'/'+f'{ML_model}_loss_u={u_rs[i]}.npy',ML_loss)
+        np.save(graph_dir+'/'+f'{ML_model}_loss_u={u_rs[i]}.npy',TB_loss)
 
 
 
@@ -235,10 +235,6 @@ def Plot_Loss(t1_low,t1_high, t2_low, t2_high, grid, loss_dir,Datasize,u,ML_mode
     plt.savefig(graph_dir+f'/{ML_model}_Weightedloss_u={u}.png')
 
 
-
-Datasize=[23616,16443,1296,1225,1122,625,600]
-loss_dir='/blue/cjia1/yuzhang1/ARPES/work_data/graph'
-Plot_Loss(t1_low=0.001,t1_high=0.3, t2_low=0, t2_high=0.2, grid=15, loss_dir=loss_dir,Datasize=Datasize,u=3.763,ML_model='model1')
 
 
 
@@ -330,9 +326,9 @@ print(f'Weighted Loss: {TB_loss/total_data}')
 
 
 
-#### uncomment the following part to calculate losslandscape
+# #### uncomment the following part to calculate losslandscape
 
-'''
+
 current_time = datetime.datetime.now()
 print("Current Time:", current_time.strftime("%Y-%m-%d %H:%M:%S"))
 test_x=[]
@@ -346,7 +342,7 @@ t1=0.128
 t2_r=0.059
 u_r=3.763
 
-ML_model='model1'
+ML_model='TB'
 
 TB_loss_all=[]
 Datasize=[]
@@ -410,4 +406,8 @@ for i in range(len(E)):
 
 # print(f'Weighted Loss: {TB_loss/total_data}')
 
-'''
+
+# Datasize=[23616,16443,1296,1225,1122,625,600]
+# loss_dir='/blue/cjia1/yuzhang1/ARPES/work_data/graph'
+# Plot_Loss(t1_low=0.001,t1_high=0.3, t2_low=0, t2_high=0.2, grid=15, loss_dir=loss_dir,Datasize=Datasize,u=3.763,ML_model='model2')
+

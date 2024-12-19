@@ -58,7 +58,7 @@ def Tensorboard_loss(directory):
     # plt.title('Training and Validation Loss')
     # plt.legend()
     # plt.grid(True)
-    plt.savefig("/blue/cjia1/yuzhang1/ARPES/work_data/log/ARPES/Loss6.jpg")
+    plt.savefig("../work_data/log/ARPES/Loss6.jpg")
 
 
 
@@ -66,7 +66,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Plot Graphs')
     parser.add_argument('--TB_logs',
                         type=str,
-                        default='/blue/cjia1/yuzhang1/ARPES/work_data/log/ARPES/TB_logs6',
+                        default='../work_data/log/ARPES/TB_logs6',
                         help='Directory for TensorBoard Logs')
     args = parser.parse_args()
     Tensorboard_loss(args.TB_logs)

@@ -4,8 +4,8 @@ import tensorflow as tf
 class config:
     def __init__(self):
         # dataset
-        self.dataloader = 'load_data_exp'
-        self.data_path = "/blue/cjia1/yuzhang1/ARPES/work_data/data/ARPES/1stBZ/Kxyz_24Para_60Grid.npz"
+        self.dataloader = 'load_data'
+        self.data_path = "../work_data/data/ARPES/Scaled/Kxyz_12Para_201Grid.npz"
         
         self.batch_size = 2048
 
@@ -16,7 +16,7 @@ class config:
         self.n_neurons=64
 
         # training
-        self.epochs = 20
+        self.epochs = 50
         self.loss_fn='MSELoss'
         self.lr=1e-3
         self.optimizer = {
@@ -25,14 +25,14 @@ class config:
         self.scheduler = {
             'type':'ExpDecay'
         }
-        self.save_model_path = "/blue/cjia1/yuzhang1/ARPES/work_data/model/ARPES/model6.h5"
+        self.save_model_path = "../work_data/model/ARPES/model3.h5"
         
-        self.checkpoint_dir = "/blue/cjia1/yuzhang1/ARPES/work_data/model/ARPES/ckpt6"
-        self.restore= True
-        self.model_path = "/blue/cjia1/yuzhang1/ARPES/work_data/model/ARPES/model6.h5"
+        self.checkpoint_dir = "../work_data/model/ARPES/ckpt3"
+        self.restore= False
+        self.model_path = "../work_data/model/ARPES/model3.h5"
         
-        self.log_file = '/blue/cjia1/yuzhang1/ARPES/work_data/log/ARPES/log6.log'
-        self.TB_log_dir='/blue/cjia1/yuzhang1/ARPES/work_data/log/ARPES/TB_logs6'
+        self.log_file = '../work_data/log/ARPES/log3.log'
+        self.TB_log_dir='../work_data/log/ARPES/TB_logs3'
 
 
     def log_config(self):

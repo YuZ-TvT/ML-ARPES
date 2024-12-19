@@ -148,7 +148,7 @@ if __name__ == "__main__":
     parser.add_argument('--work_dir',
                         type=str,
                         default='../work_data/data/ARPES/1stBZ',
-                        help='Folder Name to Store Dataset')
+                        help='Directory Name to Store Dataset')
     args = parser.parse_args()
     if not os.path.exists(args.work_dir):
         os.makedirs(args.work_dir)

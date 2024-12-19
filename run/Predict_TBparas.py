@@ -118,7 +118,7 @@ def predict_TB_paras(E,BZ,test_x,test_y,test_energy,ML_model):
         if not os.path.exists(dir):
              os.makedirs(dir)
         model=keras.models.load_model(f'/blue/cjia1/yuzhang1/ARPES/work_data/model/ARPES/{ML_model}.h5',custom_objects={'sin': tf.math.sin})
-        max_iter=1
+        max_iter=2000
         metrics=optimize_WeightedLoss(
         test_x,
         test_y,
@@ -239,9 +239,9 @@ for i in range(len(E)):
         test_energy.append(test_energy2.reshape(-1,1))
 print(test_energy[0].shape)
 
-# # for i in range(len(test_y)):
-# #     test_y[i]=np.log(test_y[i]+1)
-predict_TB_paras('All','Ek+FS',test_x,test_y,test_energy,ML_model='model1')
+# for i in range(len(test_y)):
+#     test_y[i]=np.log(test_y[i]+1)
+predict_TB_paras('All','Ek+FS',test_x,test_y,test_energy,ML_model='model')
 
 
 
