@@ -139,7 +139,7 @@ def TB_Para(n_E,n_t1,n_t2,n_u):
 def Generate_Dataset(work_dir='../work_data/data/TB/NiNdO3'):
     #E,t1,t2,u=TB_Para(1,1,1,1)
     n_paras=12
-    E,t1,t2,u=TB_Para(12,50,12,16)
+    E,t1,t2,u=TB_Para(12,52,12,16)
 
     params={
         "Photon Energy":E,
