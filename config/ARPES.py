@@ -4,11 +4,17 @@ import tensorflow as tf
 class config:
     def __init__(self):
         # dataset
-        self.dataloader = 'load_data'
-        self.data_path = "../work_data/data/ARPES/Scaled/Kxyz_12Para_201Grid.npz"
+        self.dataloader = 'load_data_chunk'
+        self.data_path = "/blue/cjia1/yuzhang1/ARPES/work_data/data/TB/Ni_Mn_new2/Kxyz_50t1_201Grid.npz"
         
-        self.batch_size = 2048
-
+        self.batch_size = 65536
+        
+        ### split dataset into 5 chunks, each epoch use 1/num_folds data
+        self.num_folds = 5
+        self.datasize = int(4840363008*0.8)
+        #self.datasize = int(349064640*0.8)
+        
+        #self.datasize = 3351020544
         # model
         self.model='siren_model'
         self.input_shape = (6,)
@@ -16,7 +22,7 @@ class config:
         self.n_neurons=64
 
         # training
-        self.epochs = 50
+        self.epochs = 55
         self.loss_fn='MSELoss'
         self.lr=1e-3
         self.optimizer = {
@@ -25,14 +31,15 @@ class config:
         self.scheduler = {
             'type':'ExpDecay'
         }
-        self.save_model_path = "../work_data/model/ARPES/model3.h5"
+        self.best_model_path = "/blue/cjia1/yuzhang1/ARPES/work_data/model/Ni_Mn/model_4L_new.h5"
         
-        self.checkpoint_dir = "../work_data/model/ARPES/ckpt3"
+        self.checkpoint_dir = "/blue/cjia1/yuzhang1/ARPES/work_data/model/Ni_Mn/ckpt4L_new"
+        
         self.restore= False
-        self.model_path = "../work_data/model/ARPES/model3.h5"
+        self.model_path = "/blue/cjia1/yuzhang1/ARPES/work_data/model/Ni_Mn/ckpt4L_L4_add/ckpt-50-0.00113.h5"
         
-        self.log_file = '../work_data/log/ARPES/log3.log'
-        self.TB_log_dir='../work_data/log/ARPES/TB_logs3'
+        self.log_file = '/blue/cjia1/yuzhang1/ARPES/work_data/log/Ni_Mn/log4L_new.log'
+        self.TB_log_dir='/blue/cjia1/yuzhang1/ARPES/work_data/log/Ni_Mn/TB_logs4L_new'
 
 
     def log_config(self):
@@ -49,7 +56,8 @@ class config:
             f'Learning Rate: {self.lr}\n'
             f'Optimizer: {self.optimizer["type"]}\n'
             f'Scheduler: {self.scheduler["type"]}\n'
-            f'Save Model Path: {self.save_model_path}\n'
+            f'Checkpoints:{self.checkpoint_dir}\n'
+            f'Save Model Path: {self.best_model_path}\n'
             f'TB_log_dir: {self.TB_log_dir}\n'
         )
         return config_info  
