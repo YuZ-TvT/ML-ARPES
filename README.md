@@ -13,19 +13,22 @@ Inside config file, you could select different model archetechture, dataloader, 
 After training, you could use `python Plot_LR.py --TB_logs DIR_NAME ` to plot the learning curve. Here the `DIR_NAME` is the path to your tensorboard logs.
 
 
-## Plot Fermi Surface and Ek Dispersion `Plot_FS_Band.py`
-`python Plot_FS_Band.py --graph_dir DIR_NAME1 --Exp_data_dir DIR_NAME2`
-Change `DIR_NAME1` to the directory to save all the figures. Change `DIR_NAME2` to the location of experimental data.
-At first, using `Get_Band` and `Get_FS` to load experimental data. You could select whether to cut the boundary and change the boundary through `kx_low, kx_high` and so on.
-These two function will return kx, ky (or momentum, energy) and spectral intensity. Input them into `Predict_FS` and `Predict_Band`, you could plot the figures. Especially, if you set `ML_model=False`, it will only plot the ARPES data and predictions using TB model.
+## Extract tight-binding parameters and plot the results
+All scripts are in `Notebook/corrected_energy/` and use the trained model `work_data/model/Ni_Mn/model_4L_new.h5`.
 
+- `common.py`: loaders for the experimental data and the gradient-based optimisation of the tight-binding parameters (weighted Pearson loss).
+- `fit/fit_all.py`, `fit/fit_Mn_m145.py`: fits for Nd$_{1-x}$Sr$_x$NiO$_3$ and La$_{1-x}$Sr$_x$MnO$_3$. The results of the paper are in `fit/fit_results.csv` (Ni row) and `fit/fit_results_Mn_m145.csv` (Mn).
+- `fit/plot_Ni_composite.py`, `fit/plot_Mn.py`, `fit/plot_LMO3.py`, `panel_format.py`: figures comparing the ARPES data with the model.
+- `losslandscape/losslandscape.py`: loss landscapes in the $(t_1, t_2/t_1)$ plane.
+- `low_count_test/low_count_test.py`, `low_count_test/plot.py`: dependence of the fitted parameters on the sampling density.
 
-## Plot Loss Landscape `LossLandscape.py`
-Using `Get_FS` `Get_Band` and `Mirror` for E=90eV to load ARPES data.
-Input data into `Loss_Landscape()` function to calculate the loss for different t1 t2 or u and save results.
-Using `Plot_Loss` to load results plot loss landscape.
+## Peak-position fit (Supplementary Material)
+`Notebook/analytical_fit/analytical_fit.py` fits the same tight-binding model to MDC-derived peak positions
+(sum of absolute momentum deviations, differential evolution followed by Nelder-Mead).
+`pearson_loss.py`, `plot_comparison_3rows.py` and `plot_landscape_peakfit.py` produce the comparison with the ML fit.
 
-## Predict Tight Binding Parameters `Predict_TBparas.py`
-Using `Get_FS` `Get_Band` and `Mirror` for E=90eV to load ARPES data.
-Concatenate all the ARPES data and `predict_TB_paras(E,BZ,test_x,test_y,test_energy,ML_model)` to optimize TB parameters using trained ML model.
+## Experimental data
+The ARPES data are not included in this repository; see `work_data/data/README.md` for the expected layout.
 
+## Note on paths
+Several scripts contain absolute paths of the cluster on which they were run; adjust them to your own location.

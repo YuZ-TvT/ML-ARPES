@@ -1,0 +1,15 @@
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+
+# experimental data are not distributed with the repository (see work_data/data/README.md)
+work_data/data/*
+!work_data/data/README.md
+
+# training data, logs and intermediate results
+work_data/log/
+work_data/loss/
+work_data/figs/
+work_data/TB_pred/

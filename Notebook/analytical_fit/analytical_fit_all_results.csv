@@ -1,0 +1,5 @@
+fit,t1_eV,t2_over_t1,u_over_t1,t1_err,t2r_err,ur_err,rms_dk_all_420_points,mean_abs_dk_all_420_points
+all data,0.23614,0.01989,2.04379,0.00561,0.00435,0.00879,0.05608,0.03305
+without FS 75eV,0.28303,0.03977,2.02283,0.01790,0.00558,0.00801,0.05738,0.03385
+ML fit (corrected energy),0.30760,0.05590,1.95140,nan,nan,nan,0.05827,0.03844
+Yong's fit,0.36000,0.10000,1.85000,nan,nan,nan,0.10309,0.06021
