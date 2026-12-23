@@ -4,7 +4,7 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 
-# experimental data are not distributed with the repository (see work_data/data/README.md)
+# only the experimental data used in the paper are tracked (added explicitly; see work_data/data/README.md)
 work_data/data/*
 !work_data/data/README.md
 

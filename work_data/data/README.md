@@ -1,7 +1,7 @@
 # Experimental data
 
-The ARPES data are not distributed with this repository. They are available from the authors upon
-reasonable request. The scripts expect the following layout in this folder.
+This folder contains the ARPES data used for the parameter extraction in the paper, in the layout expected
+by the scripts.
 
 ## `NdNiO3/`
 
@@ -20,5 +20,5 @@ reasonable request. The scripts expect the following layout in this folder.
 `columnlabel.txt` / `rowlabel.txt` / `momentum.txt` are momenta in inverse angstrom, `energy.txt` is
 E - E_F in eV, and `FSdata.txt` is the intensity matrix.
 
-The MDC-derived peak positions used for the peak-position fit (`Notebook/analytical_fit/`) are expected in
+The MDC-derived peak positions used for the peak-position fit (`Notebook/analytical_fit/`) are in
 `Notebook/analytical_fit/MDC-derived FS and dispersion data/` (`kF_<hv>eV.xlsx`, `Ek_dispersion_<hv>eV.xlsx`).

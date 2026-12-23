@@ -28,7 +28,7 @@ All scripts are in `Notebook/corrected_energy/` and use the trained model `work_
 `pearson_loss.py`, `plot_comparison_3rows.py` and `plot_landscape_peakfit.py` produce the comparison with the ML fit.
 
 ## Experimental data
-The ARPES data are not included in this repository; see `work_data/data/README.md` for the expected layout.
+The ARPES data used for the parameter extraction are in `work_data/data/`; see `work_data/data/README.md` for the layout.
 
 ## Note on paths
 Several scripts contain absolute paths of the cluster on which they were run; adjust them to your own location.
